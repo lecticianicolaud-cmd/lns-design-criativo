@@ -1,0 +1,217 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+}
+
+:root {
+  --header-height: 5rem;
+  --scroll-snap-margin: calc(var(--header-height, 5rem) + 1.25rem);
+}
+
+/* Cross-browser and responsive adjustments */
+html {
+  scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
+  /* Edge / Chromium fallback support */
+  -ms-scroll-snap-type: y proximity;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Fluid responsive text wrap prevention */
+p, h1, h2, h3, h4, h5, h6, span, a, button {
+  overflow-wrap: break-word;
+}
+
+/* Touch targets touch-action */
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+/* Section Snap and Anchor Margin Alignment with Edge/Chromium fallback */
+section,
+#inicio,
+#sobre,
+#sobre-lns,
+#servicos,
+#portfolio,
+#pagamento,
+#faqs,
+#comentarios,
+#contacto,
+#rastreamento,
+footer {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+  -ms-scroll-snap-align: start;
+  scroll-margin-top: var(--scroll-snap-margin, 5.5rem);
+}
+
+/* Grid & Flex stability fixes for Microsoft Edge */
+.grid, .flex {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-height: 4.5rem;
+    --scroll-snap-margin: calc(var(--header-height, 4.5rem) + 1rem);
+  }
+
+  section,
+  #inicio,
+  #sobre,
+  #servicos,
+  #portfolio,
+  #pagamento,
+  #faqs,
+  #comentarios,
+  #contacto,
+  #rastreamento,
+  footer {
+    scroll-margin-top: var(--scroll-snap-margin, 4.5rem);
+  }
+}
+
+/* Ensure inner modal dialogs, drawers, and overlay popups do not snap */
+[role="dialog"],
+[role="dialog"] *,
+.no-scroll-snap,
+.no-scroll-snap * {
+  scroll-snap-align: none !important;
+}
+
+/* Standard scrollbars for Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 transparent;
+}
+
+/* iOS Safari form element resetting for custom layouts */
+input[type="text"], input[type="email"], input[type="tel"], input[type="password"], textarea, select {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0.5rem;
+}
+
+/* Base scrollbar and custom animations for Chromium (Chrome/Edge) and WebKit (Safari) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary, #09090b);
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b;
+}
+
+/* Light mode overrides for all standard zinc classes if root does NOT have .dark */
+html:not(.dark) {
+  --bg-primary: #faf9f6; /* off-white warm */
+  --bg-secondary: #f4f3ee; /* light cream zinc */
+  --bg-tertiary: #e9e8e0;
+  
+  background-color: #faf9f6;
+  color: #1c1917;
+
+  /* Overrides for background containers */
+  .bg-zinc-950:not(button):not(.badge) {
+    background-color: #faf9f6;
+  }
+  .bg-zinc-900:not(button):not(.badge) {
+    background-color: #f3f2eb;
+  }
+  .bg-zinc-900\/50, .bg-zinc-900\/40 {
+    background-color: #f3f2eb;
+  }
+  
+  /* Overrides for headings */
+  h1, h2, h3, h4, h5, h6 {
+    color: #1c1917;
+  }
+
+  /* Text color overrides for light mode */
+  .text-zinc-100 {
+    color: #292524; /* stone-800 */
+  }
+  .text-zinc-200, .text-zinc-300 {
+    color: #332f2c; /* stone-800 - dark, highly readable */
+  }
+  .text-zinc-400 {
+    color: #57534e; /* stone-600 */
+  }
+  .text-zinc-500 {
+    color: #78716c; /* stone-500 */
+  }
+  
+  /* Preserve white text on dark elements / buttons */
+  .bg-amber-500, .bg-amber-600, [class*="bg-gradient-to-r"] {
+    color: #09090b;
+  }
+  button.bg-zinc-950, button.bg-zinc-900, .bg-zinc-950.text-white, .bg-zinc-900.text-white {
+    color: #ffffff;
+  }
+
+  /* Overrides for borders */
+  .border-zinc-800, .border-zinc-900, .border-zinc-900\/50 {
+    border-color: #e7e5e4; /* stone-200 */
+  }
+  
+  /* Inputs, select, and textarea styling */
+  input, textarea, select {
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+    border-color: #d6d3d1 !important;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: #d97706 !important; /* amber-600 */
+  }
+  input::placeholder, textarea::placeholder {
+    color: #a8a29e !important;
+  }
+  
+  /* Contact / FAQs / Services / Portfolio backgrounds */
+  #faqs, #contacto, #servicos, #portfolio, #comentarios, #pagamento, #sobre {
+    background-color: #faf9f6;
+    border-top-color: #e7e5e4;
+  }
+  
+  /* Hover effects on cards */
+  .group:hover .border-zinc-800 {
+    border-color: #d6d3d1;
+  }
+  
+  /* Footer styles */
+  footer {
+    background-color: #f3f2eb;
+    border-top-color: #e7e5e4;
+  }
+}
+
+@media print {
+  .print-hide {
+    display: none !important;
+  }
+}

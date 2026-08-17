@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (default-deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == 'lecticianicolaud@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Portfolio collection
+    match /portfolio/{itemId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Budgets/Quotations collection
+    match /budgets/{budgetId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Notifications collection
+    match /notifications/{notificationId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // About Me collection
+    match /about_me/{docId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Clients collection for biometric and PIN-based portfolios
+    match /clients/{phone} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Comments & Reviews collection
+    match /comments/{commentId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Agenda Events collection
+    match /agenda_events/{eventId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // FCM Tokens collection
+    match /fcm_tokens/{tokenId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Announcements collection
+    match /announcements/{announcementId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Contracts collection (used by digital contracts manager)
+    match /contracts/{contractId} {
+      allow read, create, update, delete: if true;
+    }
+
+    // Digital Contracts collection
+    match /digital_contracts/{contractId} {
+      allow read, create, update, delete: if true;
+    }
+  }
+}
+

@@ -1,0 +1,8 @@
+{
+  "name": "LNS Creative Design | Designer Gráfica em Angola",
+  "description": "Estúdio de design gráfico em Angola especializado em identidade visual, logotipos, social media e materiais publicitários por Lectícia Nicolau.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
