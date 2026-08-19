@@ -119,7 +119,7 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     title: "Bonés Personalizados & Merchandising",
     category: "Identidade Visual",
     imageUrl: "/input_file_0.jpg",
-    description: "Design e personalização de bonés exclusivos com aplicação de logotipo e acabamento premium.",
+    description: "Design e personalização de bonés exclusivos com aplicação de logotipo DJ Lectícia e acabamento premium.",
     selected: true,
     date: "2026",
     tags: ["Merchandising", "Identidade Visual", "Estamparia"]
@@ -136,53 +136,13 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
   },
   {
     id: "proj-cartaz-editorial-aniversario",
-    title: "Cartaz de Evento & Celebração",
-    category: "Cartazes e Posters",
+    title: "Convite Editorial & Mensagem de Celebração",
+    category: "Convites Especiais",
     imageUrl: "/input_file_2.jpg",
-    description: "Arte gráfica editorial para eventos e celebrações com tipografia refinada e alto contraste.",
+    description: "Design de convite editorial e celebração com tipografia sofisticada, laços dourados e detalhes botânicos.",
     selected: true,
     date: "2026",
-    tags: ["Cartazes", "Eventos", "Editorial"]
-  },
-  {
-    id: "proj-identidade-palco-show",
-    title: "Identidade de Palco & Show",
-    category: "Criação de Logotipos",
-    imageUrl: "/input_file_3.jpg",
-    description: "Criação de logotipo dinâmico e peças visuais para presença de palco e suportes digitais.",
-    selected: true,
-    date: "2026",
-    tags: ["Logotipo", "Música", "Show"]
-  },
-  {
-    id: "proj-flyers-promocionais",
-    title: "Flyers Promocionais & Panfletos",
-    category: "Flyers e Panfletos",
-    imageUrl: "/input_file_4.jpg",
-    description: "Design de flyers otimizados para campanhas de divulgação e partilha em redes sociais.",
-    selected: true,
-    date: "2026",
-    tags: ["Flyers", "Redes Sociais", "Divulgação"]
-  },
-  {
-    id: "proj-cartoes-visita-corporativos",
-    title: "Cartões de Visita Corporativos",
-    category: "Cartões de Visita",
-    imageUrl: "/input_file_5.jpg",
-    description: "Design de cartões de visita frente e verso com acabamento sofisticado para networking profissional.",
-    selected: true,
-    date: "2026",
-    tags: ["Cartões", "Corporativo", "Estacionário"]
-  },
-  {
-    id: "proj-brindes-merchandising-exclusivo",
-    title: "Brindes Exclusivos & Linha Promocional",
-    category: "Identidade Visual",
-    imageUrl: "/input_file_6.jpg",
-    description: "Desenvolvimento e aplicação de marca em brindes e artigos promocionais.",
-    selected: true,
-    date: "2026",
-    tags: ["Brindes", "Merchandising", "Identidade Visual"]
+    tags: ["Convites", "Editorial", "Celebração"]
   },
   {
     id: "proj-polo-corporativa-lns",

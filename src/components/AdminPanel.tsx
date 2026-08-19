@@ -448,6 +448,8 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
   const [previewCategory, setPreviewCategory] = React.useState<string>("Todos");
   const [previewSearch, setPreviewSearch] = React.useState<string>("");
   const [draftPreviewModalItem, setDraftPreviewModalItem] = React.useState<PortfolioItem | null>(null);
+  const [editingPortfolioItem, setEditingPortfolioItem] = React.useState<PortfolioItem | null>(null);
+  const [isEditUploading, setIsEditUploading] = React.useState<boolean>(false);
 
   // Digital Signature & Official Seal (Carimbo) State & Config
   const [digitalSignatureImg, setDigitalSignatureImg] = React.useState<string | null>(() => {
@@ -7568,6 +7570,14 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   type="button"
+                                  onClick={() => setEditingPortfolioItem({ ...item })}
+                                  className="p-2 rounded hover:bg-amber-500/10 text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer"
+                                  title="Editar este trabalho (título, categoria, imagem, descrição)"
+                                >
+                                  <Edit3 className="h-4 w-4" />
+                                </button>
+                                <button
+                                  type="button"
                                   onClick={() => setDraftPreviewModalItem(item)}
                                   className="p-2 rounded hover:bg-amber-500/10 text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer"
                                   title="Pré-visualizar como o cliente vê este trabalho"
@@ -10162,6 +10172,226 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
                   </button>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT PORTFOLIO ITEM MODAL */}
+      {editingPortfolioItem && (
+        <div className="fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
+          <div className="relative w-full max-w-2xl bg-zinc-900 border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden my-8">
+            <div className="bg-gradient-to-r from-amber-500/20 via-zinc-900 to-zinc-900 border-b border-zinc-800 p-5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-amber-500 text-zinc-950 font-black">
+                  <Edit3 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-sans text-sm font-black text-amber-400 uppercase tracking-wider">
+                    Editar Projeto do Portfólio
+                  </h3>
+                  <p className="font-sans text-xs text-zinc-400">
+                    Altere o título, imagem, categoria ou descrição com sincronização automática.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPortfolioItem(null)}
+                className="p-2 rounded-full bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+              {/* Image Preview & Replacement */}
+              <div>
+                <label className="block text-xs font-mono font-bold text-zinc-400 mb-2 uppercase">
+                  Imagem do Projeto
+                </label>
+                <div className="flex items-center gap-4 bg-zinc-950 p-3.5 rounded-xl border border-zinc-800">
+                  <div className="h-20 w-20 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0 flex items-center justify-center">
+                    {editingPortfolioItem.imageUrl ? (
+                      <img
+                        src={editingPortfolioItem.imageUrl}
+                        alt={editingPortfolioItem.title}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <FileImage className="h-8 w-8 text-zinc-600" />
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <p className="text-xs text-zinc-400">
+                      Carregue uma nova imagem para substituir a atual (compressão automática otimizada).
+                    </p>
+                    <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-bold border border-zinc-700 cursor-pointer transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>{isEditUploading ? "A processar..." : "Trocar Imagem..."}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setIsEditUploading(true);
+                          const reader = new FileReader();
+                          reader.onload = (ev) => {
+                            if (ev.target?.result && typeof ev.target.result === "string") {
+                              const img = new Image();
+                              img.onload = () => {
+                                const MAX_WIDTH = 800;
+                                const MAX_HEIGHT = 800;
+                                let w = img.width;
+                                let h = img.height;
+                                if (w > MAX_WIDTH || h > MAX_HEIGHT) {
+                                  if (w > h) {
+                                    h = Math.round((h * MAX_WIDTH) / w);
+                                    w = MAX_WIDTH;
+                                  } else {
+                                    w = Math.round((w * MAX_HEIGHT) / h);
+                                    h = MAX_HEIGHT;
+                                  }
+                                }
+                                const canvas = document.createElement("canvas");
+                                canvas.width = w;
+                                canvas.height = h;
+                                const ctx = canvas.getContext("2d");
+                                if (ctx) {
+                                  ctx.drawImage(img, 0, 0, w, h);
+                                  const compData = canvas.toDataURL("image/jpeg", 0.70);
+                                  setEditingPortfolioItem(prev => prev ? { ...prev, imageUrl: compData } : null);
+                                }
+                                setIsEditUploading(false);
+                              };
+                              img.src = ev.target.result;
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Title */}
+              <div>
+                <label className="block text-xs font-mono font-bold text-zinc-400 mb-1.5 uppercase">
+                  Título do Projeto
+                </label>
+                <input
+                  type="text"
+                  value={editingPortfolioItem.title}
+                  onChange={(e) => setEditingPortfolioItem({ ...editingPortfolioItem, title: e.target.value })}
+                  className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 font-sans focus:border-amber-500 focus:outline-none"
+                  placeholder="ex: Colete Refletor & Fardamento Angola"
+                />
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="block text-xs font-mono font-bold text-zinc-400 mb-1.5 uppercase">
+                  Categoria
+                </label>
+                <select
+                  value={editingPortfolioItem.category}
+                  onChange={(e) => setEditingPortfolioItem({ ...editingPortfolioItem, category: e.target.value })}
+                  className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 font-sans focus:border-amber-500 focus:outline-none"
+                >
+                  <option value="Identidade Visual">Identidade Visual</option>
+                  <option value="Criação de Logotipos">Criação de Logotipos</option>
+                  <option value="Design para Redes Sociais">Design para Redes Sociais</option>
+                  <option value="Flyers e Panfletos">Flyers e Panfletos</option>
+                  <option value="Cartazes e Posters">Cartazes e Posters</option>
+                  <option value="Banners Digitais e Físicos">Banners Digitais e Físicos</option>
+                  <option value="Cartões de Visita">Cartões de Visita</option>
+                  <option value="Convites Especiais">Convites Especiais</option>
+                  <option value="Design de Templates">Design de Templates</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-xs font-mono font-bold text-zinc-400 mb-1.5 uppercase">
+                  Descrição
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingPortfolioItem.description}
+                  onChange={(e) => setEditingPortfolioItem({ ...editingPortfolioItem, description: e.target.value })}
+                  className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 font-sans focus:border-amber-500 focus:outline-none"
+                  placeholder="Descreva o conceito, detalhes técnicos e impacto do projeto..."
+                />
+              </div>
+
+              {/* Tags */}
+              <div>
+                <label className="block text-xs font-mono font-bold text-zinc-400 mb-1.5 uppercase">
+                  Etiquetas (separadas por vírgula)
+                </label>
+                <input
+                  type="text"
+                  value={(editingPortfolioItem.tags || []).join(", ")}
+                  onChange={(e) => {
+                    const parsed = e.target.value.split(",").map(t => t.trim()).filter(Boolean);
+                    setEditingPortfolioItem({ ...editingPortfolioItem, tags: parsed });
+                  }}
+                  className="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 font-sans focus:border-amber-500 focus:outline-none"
+                  placeholder="ex: Fardamento, Angola, Identidade Visual"
+                />
+              </div>
+
+              {/* Visibility Toggle */}
+              <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
+                <div>
+                  <div className="text-xs font-bold text-zinc-200">Visibilidade no Site</div>
+                  <div className="text-[11px] text-zinc-400">
+                    {editingPortfolioItem.selected ? "Visível publicamente para todos os visitantes" : "Oculto no site público (apenas visível no admin)"}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingPortfolioItem({ ...editingPortfolioItem, selected: !editingPortfolioItem.selected })}
+                  className={`px-3 py-1.5 rounded-lg font-sans text-xs font-bold transition-all cursor-pointer ${
+                    editingPortfolioItem.selected ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-zinc-800 text-zinc-400"
+                  }`}
+                >
+                  {editingPortfolioItem.selected ? "Publicado" : "Oculto"}
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-zinc-950 border-t border-zinc-800 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setEditingPortfolioItem(null)}
+                className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!editingPortfolioItem.title.trim()) {
+                    showToast("Por favor insira um título para o projeto.", "error");
+                    return;
+                  }
+                  const updated = items.map(it => it.id === editingPortfolioItem.id ? editingPortfolioItem : it);
+                  updateItemsWithHistory(updated);
+                  setEditingPortfolioItem(null);
+                  showToast("Projeto atualizado com sucesso!", "success");
+                }}
+                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs transition-all shadow-lg cursor-pointer flex items-center gap-2"
+              >
+                <Check className="h-4 w-4" />
+                <span>Salvar Alterações</span>
+              </button>
             </div>
           </div>
         </div>
