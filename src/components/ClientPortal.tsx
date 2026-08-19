@@ -505,7 +505,7 @@ WhatsApp: +244 945 915 082
               <Download className="h-4 w-4" />
               <span>Ficheiros Finais ({allDeliverablesWithBudget.length})</span>
               {allDeliverablesWithBudget.length > 0 && (
-                <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-sans font-black ${activeTab === "downloads" ? "bg-zinc-950 text-amber-400" : "bg-amber-400 text-zinc-950"}`}>
+                <span className={`inline-flex items-center justify-center shrink-0 px-2 py-0.5 rounded-full text-[9px] font-sans font-black ${activeTab === "downloads" ? "bg-zinc-950 text-amber-400" : "bg-amber-400 text-zinc-950"}`}>
                   Prontos
                 </span>
               )}
@@ -523,7 +523,7 @@ WhatsApp: +244 945 915 082
               <FileCheck className="h-4 w-4" />
               <span>Contratos Digitais ({clientContracts.length})</span>
               {clientContracts.filter(c => c.status === "Pendente").length > 0 && (
-                <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-sans font-black ${activeTab === "contracts" ? "bg-zinc-950 text-rose-500" : "bg-rose-500 text-white animate-pulse"}`}>
+                <span className={`inline-flex items-center justify-center shrink-0 px-2 py-0.5 rounded-full text-[9px] font-sans font-black ${activeTab === "contracts" ? "bg-zinc-950 text-rose-500" : "bg-rose-500 text-white animate-pulse"}`}>
                   {clientContracts.filter(c => c.status === "Pendente").length} Assinar
                 </span>
               )}

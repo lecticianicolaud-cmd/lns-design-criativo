@@ -96,6 +96,27 @@ export async function getPortfolioFromFirestore(): Promise<PortfolioItem[]> {
   }
 }
 
+export function subscribeToPortfolio(onUpdate: (items: PortfolioItem[]) => void): () => void {
+  if (!db) return () => {};
+  const path = 'portfolio';
+  try {
+    const unsub = onSnapshot(
+      collection(db, path),
+      (snapshot) => {
+        const items = snapshot.docs.map(d => d.data() as PortfolioItem);
+        onUpdate(items);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, path);
+      }
+    );
+    return unsub;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, path);
+    return () => {};
+  }
+}
+
 export async function savePortfolioItem(item: PortfolioItem): Promise<void> {
   if (!db) return;
   const path = `portfolio/${item.id}`;

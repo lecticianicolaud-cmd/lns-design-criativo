@@ -3079,9 +3079,9 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
       if (e.target?.result && typeof e.target.result === "string") {
         const img = new Image();
         img.onload = () => {
-          // Max dimensions for portfolio preview
-          const MAX_WIDTH = 1000;
-          const MAX_HEIGHT = 1000;
+          // Max dimensions for portfolio preview and database storage
+          const MAX_WIDTH = 800;
+          const MAX_HEIGHT = 800;
           let width = img.width;
           let height = img.height;
 
@@ -3102,7 +3102,7 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
           if (ctx) {
             ctx.drawImage(img, 0, 0, width, height);
             // Convert to high-compression JPEG
-            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.70);
             
             // Calculate compressed size
             const compBytes = Math.round((compressedDataUrl.length - 22) * 3 / 4);
@@ -3955,34 +3955,35 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
       </div>
 
       {/* Secondary Sub-Tabs Pills */}
-      <div className="flex items-center gap-2 pb-3 overflow-x-auto whitespace-nowrap border-b border-zinc-800/80">
+      <div className="flex items-center gap-2.5 pb-3 overflow-x-auto whitespace-nowrap border-b border-zinc-800/80 scrollbar-thin">
         {(activeSubTab === "budgets" || activeSubTab === "invoices" || activeSubTab === "contracts" || activeSubTab === "notifications" || activeSubTab === "metrics" || activeSubTab === "activity-log" || activeSubTab === "schedule") && (
           <>
             <button
               type="button"
               onClick={() => setActiveSubTab("schedule")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "schedule"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <Calendar className="h-3.5 w-3.5 text-amber-400" />
+              <Calendar className="h-3.5 w-3.5 text-amber-400 shrink-0" />
               <span>Cronograma & Agenda ({agendaEvents.length})</span>
             </button>
+
             <button
               type="button"
               onClick={() => setActiveSubTab("budgets")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "budgets"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <Receipt className="h-3.5 w-3.5 text-amber-400" />
+              <Receipt className="h-3.5 w-3.5 text-amber-400 shrink-0" />
               <span>Pedidos de Orçamento ({budgets.length})</span>
               {budgets.filter(b => b.status === "Pendente" || !b.status).length > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] font-sans font-black bg-rose-500 text-white animate-pulse">
+                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[9px] font-sans font-black bg-rose-500 text-white shrink-0 shadow-sm">
                   NOVO
                 </span>
               )}
@@ -3991,16 +3992,16 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
             <button
               type="button"
               onClick={() => setActiveSubTab("invoices")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "invoices"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <FileText className="h-3.5 w-3.5 text-emerald-400" />
+              <FileText className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span>Gestão de Faturas & Recibos ({budgets.length})</span>
               {budgets.filter(b => b.paymentStatus === 'Pendente' || !b.paymentStatus).length > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] font-sans font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[9px] font-sans font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
                   {budgets.filter(b => b.paymentStatus === 'Pendente' || !b.paymentStatus).length} Pendente(s)
                 </span>
               )}
@@ -4009,29 +4010,29 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
             <button
               type="button"
               onClick={() => setActiveSubTab("contracts")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "contracts"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <FileCheck className="h-3.5 w-3.5 text-amber-400" />
+              <FileCheck className="h-3.5 w-3.5 text-amber-400 shrink-0" />
               <span>Contratos Digitais</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab("notifications")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "notifications"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <Users className="h-3.5 w-3.5 text-emerald-400" />
+              <Users className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span>Notificações & Clientes Cadastrados ({registeredClients.length + registeredPinClients.length})</span>
               {totalUnreadClientsCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] font-sans font-black bg-emerald-500 text-zinc-950 animate-pulse">
+                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[9px] font-sans font-black bg-emerald-500 text-zinc-950 shrink-0 shadow-sm">
                   {totalUnreadClientsCount} NOVO{totalUnreadClientsCount > 1 ? "S" : ""}
                 </span>
               )}
@@ -4040,26 +4041,26 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
             <button
               type="button"
               onClick={() => setActiveSubTab("metrics")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "metrics"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <BarChart3 className="h-3.5 w-3.5 text-sky-400" />
+              <BarChart3 className="h-3.5 w-3.5 text-sky-400 shrink-0" />
               <span>Dashboard de Métricas</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab("activity-log")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "activity-log"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <Clock className="h-3.5 w-3.5 text-purple-400" />
+              <Clock className="h-3.5 w-3.5 text-purple-400 shrink-0" />
               <span>Registo de Atividades ({activityLogs.length})</span>
             </button>
           </>
@@ -4070,59 +4071,59 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
             <button
               type="button"
               onClick={() => setActiveSubTab("manage")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "manage"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5 text-sky-400" />
+              <LayoutGrid className="h-3.5 w-3.5 text-sky-400 shrink-0" />
               <span>Gerir Ficheiros ({totalCount})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab("add")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "add"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <Plus className="h-3.5 w-3.5 text-emerald-400" />
+              <Plus className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span>Adicionar Novo Ficheiro</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab("preview")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "preview"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <Eye className="h-3.5 w-3.5 text-purple-400" />
+              <Eye className="h-3.5 w-3.5 text-purple-400 shrink-0" />
               <span>Pré-visualização do Cliente</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab("stats")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "stats"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
               }`}
             >
-              <BarChart3 className="h-3.5 w-3.5 text-amber-400" />
+              <BarChart3 className="h-3.5 w-3.5 text-amber-400 shrink-0" />
               <span>Estatísticas & Gráficos</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab("about")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 shrink-0 rounded-xl px-4 py-2 font-sans text-xs font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                 activeSubTab === "about"
                   ? "bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm"
                   : "bg-zinc-900/60 text-zinc-400 hover:text-white border border-zinc-800/60"
@@ -7289,14 +7290,27 @@ export default function AdminPanel({ items, onUpdateItems, onRestoreDefaults, on
             )}
 
             {totalCount === 0 ? (
-              <div className="text-center py-12 rounded-xl border border-zinc-800/80 bg-zinc-950/10">
-                <p className="font-sans text-sm text-zinc-500">Sem ficheiros no seu portfólio neste momento.</p>
-                <button
-                  onClick={() => setActiveSubTab("add")}
-                  className="mt-4 rounded-lg bg-amber-500 text-zinc-950 px-4 py-2 font-sans text-xs font-bold"
-                >
-                  Criar Primeiro Item
-                </button>
+              <div className="text-center py-12 px-4 rounded-xl border border-zinc-800/80 bg-zinc-950/10">
+                <p className="font-sans text-sm text-zinc-400 font-medium">Sem ficheiros no seu portfólio neste momento.</p>
+                <p className="font-sans text-xs text-zinc-500 mt-1 max-w-sm mx-auto">Pode criar novos itens com imagens ou restaurar os 8 trabalhos oficiais da LNS Creative.</p>
+                <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTab("add")}
+                    className="rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 px-4 py-2.5 font-sans text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer"
+                  >
+                    Criar Primeiro Item
+                  </button>
+                  {onRestoreDefaults && (
+                    <button
+                      type="button"
+                      onClick={onRestoreDefaults}
+                      className="rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 px-4 py-2.5 font-sans text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                    >
+                      Restaurar Portfólio Inicial (8 Itens)
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               /* Portfolio Management Table list & Bulk operations */

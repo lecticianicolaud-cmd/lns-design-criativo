@@ -618,7 +618,7 @@ export default function Header({
                                     </span>
                                   )}
                                   {item.isHighlight && (
-                                    <span className="flex items-center gap-1 rounded-md bg-amber-500 text-zinc-950 px-1.5 py-0.2 text-[8px] font-black uppercase tracking-wider">
+                                    <span className="inline-flex items-center gap-1 shrink-0 rounded-md bg-amber-500 text-zinc-950 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider">
                                       <Sparkles className="h-2.5 w-2.5" /> Directo
                                     </span>
                                   )}

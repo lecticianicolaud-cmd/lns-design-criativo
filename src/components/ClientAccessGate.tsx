@@ -925,7 +925,7 @@ export default function ClientAccessGate({ onClose, onSuccess, onLogout, onVisit
                 <Receipt className="h-3.5 w-3.5" />
                 <span>{language === "en" ? "My Requests" : "Meus Orçamentos"}</span>
                 {clientBudgets.length > 0 && (
-                  <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-sans font-black ${clientTab === "budgets" ? "bg-zinc-950 text-amber-400" : "bg-amber-400 text-zinc-950"}`}>
+                  <span className={`inline-flex items-center justify-center shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-sans font-black ${clientTab === "budgets" ? "bg-zinc-950 text-amber-400" : "bg-amber-400 text-zinc-950"}`}>
                     {clientBudgets.length}
                   </span>
                 )}

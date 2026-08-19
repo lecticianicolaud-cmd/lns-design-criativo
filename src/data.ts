@@ -183,6 +183,16 @@ export const INITIAL_PORTFOLIO: PortfolioItem[] = [
     selected: true,
     date: "2026",
     tags: ["Brindes", "Merchandising", "Identidade Visual"]
+  },
+  {
+    id: "proj-polo-corporativa-lns",
+    title: "Polo Corporativo & Fardamento LNS",
+    category: "Identidade Visual",
+    imageUrl: "/input_file_7.jpg",
+    description: "Design de fardamento corporativo premium com polo preta de zíper, estampa dos serviços da LNS Creative Design e slogan 'Transformo ideias em identidades visuais'.",
+    selected: true,
+    date: "2026",
+    tags: ["Fardamento", "Polo", "Identidade Visual", "Merchandising", "Vestuário"]
   }
 ];
 

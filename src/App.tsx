@@ -29,7 +29,7 @@ import StandaloneQuotePage from "./components/StandaloneQuotePage";
 import VisitorRegistrationModal from "./components/VisitorRegistrationModal";
 import BlockedAccessScreen from "./components/BlockedAccessScreen";
 import { Shield, FileText, Eye, UserCheck } from "lucide-react";
-import { getPortfolioFromFirestore, savePortfolioItem, deletePortfolioItemFromFirestore } from "./lib/firestore";
+import { getPortfolioFromFirestore, savePortfolioItem, deletePortfolioItemFromFirestore, subscribeToPortfolio } from "./lib/firestore";
 import { initializeFCM, setupFirestoreRealtimeAdminPushNotifier, setupFirestoreRealtimeAnnouncementsListener } from "./lib/fcm";
 import { recordRegistrationTrigger, seedSampleTriggerDataIfEmpty } from "./lib/triggerAnalytics";
 
@@ -510,7 +510,7 @@ export default function App() {
       setIsLoading(true);
       try {
         const savedLocal = localStorage.getItem("lns_portfolio_v1");
-        let parsedLocal: PortfolioItem[] | null = null;
+        let parsedLocal: PortfolioItem[] = [];
         try {
           if (savedLocal) {
             parsedLocal = JSON.parse(savedLocal);
@@ -548,53 +548,87 @@ export default function App() {
           !item.title.includes("Urban Roots")
         );
 
-        // Clean local items
-        const cleanLocalItems = (parsedLocal && Array.isArray(parsedLocal) && parsedLocal.length > 0 ? parsedLocal : INITIAL_PORTFOLIO).filter(
+        const cleanLocalItems = (parsedLocal || []).filter(
           item => item && item.id && item.title &&
           !item.id.startsWith("case-") &&
           !item.title.includes("Trio do Sabor") &&
-          !item.title.includes("Lux Boutique")
+          !item.title.includes("Lux Boutique") &&
+          !item.title.includes("Urban Roots")
         );
 
-        // Build item map with genuine items
-        const itemMap = new Map<string, PortfolioItem>();
+        let finalItems: PortfolioItem[] = [];
 
-        // 1. Seed with INITIAL_PORTFOLIO baseline items (user images)
-        for (const item of INITIAL_PORTFOLIO) {
-          itemMap.set(item.id, { ...item, selected: true });
-        }
-
-        // 2. Overlay local storage items
-        for (const item of cleanLocalItems) {
-          itemMap.set(item.id, { ...item, selected: item.selected !== false });
-        }
-
-        // 3. Overlay Firestore items
-        for (const item of cleanFirestoreItems) {
-          itemMap.set(item.id, { ...item, selected: item.selected !== false });
-        }
-
-        const combined = Array.from(itemMap.values());
-        setPortfolioItems(combined);
-        localStorage.setItem("lns_portfolio_v1", JSON.stringify(combined));
-
-        // Sync all portfolio items with Firestore database
-        for (const item of combined) {
-          const existsInFirestore = cleanFirestoreItems.some(f => f.id === item.id);
-          if (!existsInFirestore) {
+        if (cleanFirestoreItems.length > 0) {
+          // If Firestore has items, merge them with any local items that might not have synced yet
+          const itemMap = new Map<string, PortfolioItem>();
+          for (const item of cleanFirestoreItems) {
+            itemMap.set(item.id, item);
+          }
+          for (const item of cleanLocalItems) {
+            if (!itemMap.has(item.id)) {
+              itemMap.set(item.id, item);
+              savePortfolioItem(item).catch(() => {});
+            }
+          }
+          finalItems = Array.from(itemMap.values());
+        } else if (cleanLocalItems.length > 0) {
+          // Local storage has items, sync all to Firestore
+          finalItems = cleanLocalItems;
+          for (const item of cleanLocalItems) {
+            savePortfolioItem(item).catch(() => {});
+          }
+        } else {
+          // Both are empty: initialize with INITIAL_PORTFOLIO (the 8 default items)
+          finalItems = INITIAL_PORTFOLIO;
+          for (const item of INITIAL_PORTFOLIO) {
             savePortfolioItem(item).catch(() => {});
           }
         }
+
+        setPortfolioItems(finalItems);
+        localStorage.setItem("lns_portfolio_v1", JSON.stringify(finalItems));
       } catch (error) {
         console.error("Could not load portfolio from Firestore:", error);
+        const savedLocal = localStorage.getItem("lns_portfolio_v1");
+        if (savedLocal) {
+          try {
+            const parsed = JSON.parse(savedLocal);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setPortfolioItems(parsed);
+              return;
+            }
+          } catch {}
+        }
         setPortfolioItems(INITIAL_PORTFOLIO);
-        localStorage.setItem("lns_portfolio_v1", JSON.stringify(INITIAL_PORTFOLIO));
       } finally {
         setIsLoading(false);
       }
     };
 
     loadData();
+
+    // Real-time listener for portfolio changes across all devices/clients
+    const unsubPortfolio = subscribeToPortfolio((updatedFirestoreItems) => {
+      if (!updatedFirestoreItems) return;
+
+      const cleanUpdated = updatedFirestoreItems.filter(
+        item => item && item.id && item.title &&
+        !item.id.startsWith("case-") &&
+        !item.title.includes("Trio do Sabor") &&
+        !item.title.includes("Lux Boutique") &&
+        !item.title.includes("Urban Roots")
+      );
+      
+      // ONLY update if Firestore has items! Never wipe if snapshot is temporarily empty
+      if (cleanUpdated.length > 0) {
+        setPortfolioItems(cleanUpdated);
+        localStorage.setItem("lns_portfolio_v1", JSON.stringify(cleanUpdated));
+      }
+    });
+
+    return () => {
+      if (unsubPortfolio) unsubPortfolio();
+    };
   }, []);
 
   // Update items state & persistence (syncing with Firestore and localStorage)
@@ -603,17 +637,23 @@ export default function App() {
     setPortfolioItems(newItems);
     localStorage.setItem("lns_portfolio_v1", JSON.stringify(newItems));
 
-    try {
-      // Save all updated/new items to Firestore
-      for (const item of newItems) {
-        await savePortfolioItem(item);
+    // Track permanently deleted IDs
+    const newIds = new Set(newItems.map(i => i.id));
+    const removedIds: string[] = [];
+    for (const oldItem of oldItems) {
+      if (!newIds.has(oldItem.id)) {
+        removedIds.push(oldItem.id);
       }
-      // Delete items that were removed
-      const newIds = new Set(newItems.map(i => i.id));
-      for (const oldItem of oldItems) {
-        if (!newIds.has(oldItem.id)) {
-          await deletePortfolioItemFromFirestore(oldItem.id);
-        }
+    }
+
+    try {
+      // 1. Delete removed items from Firestore
+      for (const rId of removedIds) {
+        await deletePortfolioItemFromFirestore(rId).catch(() => {});
+      }
+      // 2. Save all current items to Firestore
+      for (const item of newItems) {
+        await savePortfolioItem(item).catch(() => {});
       }
     } catch (error) {
       console.error("Error syncing portfolio updates to Firestore:", error);
@@ -631,10 +671,13 @@ export default function App() {
     for (const item of current) {
       await deletePortfolioItemFromFirestore(item.id).catch(() => {});
     }
-    setPortfolioItems([]);
-    localStorage.setItem("lns_portfolio_v1", JSON.stringify([]));
+    setPortfolioItems(INITIAL_PORTFOLIO);
+    localStorage.setItem("lns_portfolio_v1", JSON.stringify(INITIAL_PORTFOLIO));
+    for (const item of INITIAL_PORTFOLIO) {
+      await savePortfolioItem(item).catch(() => {});
+    }
     showToast(
-      language === "en" ? "Portfolio cleaned up!" : language === "es" ? "¡Portafolio limpiado!" : "Portefólio limpo com sucesso!",
+      language === "en" ? "Initial portfolio restored!" : language === "es" ? "¡Portafolio inicial restaurado!" : "Portefólio inicial restaurado!",
       "info"
     );
   };
